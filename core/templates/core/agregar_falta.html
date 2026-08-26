@@ -1,0 +1,82 @@
+{% extends 'core/base.html' %}
+{% block title %}Agregar Falta{% endblock %}
+{% block page_title %}Registrar Nueva Falta{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 style="margin: 0;"><i class="bi bi-plus-circle"></i> Nueva Falta</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Estudiante</label>
+                                <select class="form-control" name="estudiante" required>
+                                    <option value="">Seleccionar estudiante</option>
+                                    {% for est in estudiantes %}
+                                        <option value="{{ est.id }}">{{ est.nombre }} {{ est.apellido }} ({{ est.curso }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Docente</label>
+                                <select class="form-control" name="docente" required>
+                                    <option value="">Seleccionar docente</option>
+                                    {% for doc in docentes %}
+                                        <option value="{{ doc.id }}">{{ doc.nombre }} {{ doc.apellido }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Fecha</label>
+                                <input type="date" class="form-control" name="fecha" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Tipo</label>
+                                <select class="form-control" name="tipo" id="tipo_falta" required>
+                                    <option value="dia">Todo el día</option>
+                                    <option value="hora">Por hora</option>
+                                    <option value="retirada">Retirada</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="campos_hora" style="display:none;">
+                        <div class="mb-3">
+                            <label class="form-label">Hora</label>
+                            <input type="time" class="form-control" name="hora">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Materia</label>
+                            <input type="text" class="form-control" name="materia">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Motivo</label>
+                        <textarea class="form-control" name="motivo" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100"><i class="bi bi-check-circle"></i> Guardar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+document.getElementById('tipo_falta').addEventListener('change', function() {
+    document.getElementById('campos_hora').style.display = this.value !== 'dia' ? 'block' : 'none';
+});
+</script>
+<a href="{% url 'faltas' %}" class="btn btn-secondary mt-3"><i class="bi bi-arrow-left"></i> Cancelar</a>
+{% endblock %}
