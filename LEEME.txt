@@ -1,0 +1,32 @@
+CAMBIOS DE MiAsistencia (version 10, incluye TODO lo anterior)
+
+NOVEDADES DE ESTA VERSION:
+- Docente: al registrar faltas ya NO ve los retiros ni las faltas por horas.
+  Solo le aparece "Faltas de dia completo". El coordinador sigue viendo las
+  dos pestañas y puede registrar retiros y faltas por horas como antes.
+- Estadisticas del curso: siguen mostrando Por hora, Retirada y Todo el dia.
+  Se quito el dato "Sin Faltas".
+- Historial de un estudiante: el coordinador y el docente ya no ven las
+  columnas "Justificada" ni "Acciones". El estudiante si las sigue viendo.
+- Cursos (coordinador y docente): se quito la columna "Nombre".
+- Estadisticas (lista de cursos): se quito la columna "Estudiantes".
+- Editar falta: se quito el campo "Motivo". El motivo ya guardado en cada
+  falta (por ejemplo el de un retiro) se conserva, no se borra al editar.
+- Cambiar contraseña: el docente ahora tambien la tiene en el menu de su
+  usuario (arriba a la derecha).
+
+COMO APLICARLO:
+1. Abre PowerShell dentro de tu carpeta control_fallas (la que tiene manage.py).
+2. Ejecuta:  Expand-Archive -Path "$HOME\Downloads\miasistencia_cambios_v10.zip" -DestinationPath . -Force
+3. Esta version NO agrega tablas ni campos: no necesitas ejecutar "migrate".
+4. Reinicia el servidor (Ctrl + C y de nuevo "python manage.py runserver").
+5. Recarga el navegador con Ctrl + F5.
+
+COMO SUBIRLO A GITHUB (para que se actualice la pagina publicada):
+1. En la misma terminal, dentro de la carpeta control_fallas, ejecuta:
+     git add .
+     git commit -m "Version 10: cambios de docente, historial, cursos y estadisticas"
+     git push origin master
+2. Si tu pagina esta en un hosting conectado al repositorio (como Render), se
+   actualiza sola despues del push. Si no, entra al panel del hosting y usa
+   "Manual Deploy".

@@ -1,16 +1,18 @@
+from django.contrib.auth.models import User
 from django.db import models
 
 
 class Curso(models.Model):
+    grado = models.IntegerField()
+    curso = models.CharField(max_length=5, default="01")
     nombre = models.CharField(max_length=50, unique=True)
-    grado = models.IntegerField(default=10)
-    seccion = models.CharField(max_length=5, default="A")
 
     class Meta:
-        ordering = ['grado', 'seccion']
+        ordering = ['grado', 'curso']
+        unique_together = ('grado', 'curso')
 
     def __str__(self):
-        return f"{self.grado}{self.seccion} - {self.nombre}"
+        return f"Grado {self.grado} - Curso {self.curso}"
 
 
 class Estudiante(models.Model):
@@ -37,6 +39,16 @@ class Docente(models.Model):
     nombre = models.CharField(max_length=100)
     apellido = models.CharField(max_length=100)
     materia = models.CharField(max_length=100)
+
+    # Cuenta con la que el docente inicia sesión. Puede ser nula en
+    # docentes antiguos que todavía no tienen una cuenta creada.
+    usuario = models.OneToOneField(
+        User,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="docente_perfil"
+    )
 
     def __str__(self):
         return f"{self.apellido} {self.nombre}"
@@ -71,14 +83,25 @@ class Falta(models.Model):
         choices=TIPO_FALTA
     )
 
-    # Para las inasistencias por hora
+    # Para las inasistencias por hora (hora = desde, hora_hasta = hasta)
     hora = models.CharField(
+        max_length=20,
+        blank=True
+    )
+
+    hora_hasta = models.CharField(
         max_length=20,
         blank=True
     )
 
     # Información específica de una retirada
     quien_retiro = models.CharField(
+        max_length=150,
+        blank=True
+    )
+
+    # Quién autorizó / dio la salida del estudiante en el colegio
+    quien_da_salida = models.CharField(
         max_length=150,
         blank=True
     )
@@ -139,3 +162,15 @@ class Falta(models.Model):
 
     def __str__(self):
         return f"{self.estudiante} - {self.fecha} - {self.get_tipo_display()}"
+
+
+class SolicitudContrasena(models.Model):
+    usuario_texto = models.CharField(max_length=150)
+    fecha = models.DateTimeField(auto_now_add=True)
+    atendida = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-fecha"]
+
+    def __str__(self):
+        return f"{self.usuario_texto} ({self.fecha:%Y-%m-%d %H:%M})"

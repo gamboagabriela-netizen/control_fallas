@@ -1,6 +1,6 @@
 {% extends 'core/base.html' %}
 
-{% block title %}Cursos - Control de Faltas{% endblock %}
+{% block title %}Cursos - MiAsistencia{% endblock %}
 {% block page_title %}Cursos{% endblock %}
 
 {% block content %}
@@ -16,20 +16,16 @@
                         <table class="table table-hover">
                             <thead>
                                 <tr>
-                                    <th>Curso</th>
                                     <th>Grado</th>
-                                    <th>Sección</th>
-                                    <th>Estudiantes</th>
+                                    <th>Curso</th>
                                     <th>Acciones</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {% for curso in cursos %}
                                     <tr>
-                                        <td><strong>{{ curso.nombre }}</strong></td>
-                                        <td>{{ curso.grado }}</td>
-                                        <td>{{ curso.seccion }}</td>
-                                        <td><span class="badge bg-info">{{ curso.estudiantes.count }}</span></td>
+                                        <td><strong>{{ curso.grado }}</strong></td>
+                                        <td><strong>{{ curso.curso }}</strong></td>
                                         <td>
                                             <a href="{% url 'estudiantes_por_curso' curso.id %}" class="btn btn-sm btn-info"><i class="bi bi-people"></i> Ver Estudiantes</a>
                                             <a href="{% url 'estadisticas_curso' curso.id %}" class="btn btn-sm btn-success"><i class="bi bi-graph-up"></i> Estadísticas</a>

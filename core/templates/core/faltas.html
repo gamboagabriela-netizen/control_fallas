@@ -29,7 +29,7 @@
                             <tbody>
                                 {% for falta in faltas %}
                                     <tr>
-                                        <td>{{ falta.estudiante.nombre }} {{ falta.estudiante.apellido }}</td>
+                                        <td>{{ falta.estudiante.apellido }} {{ falta.estudiante.nombre }}</td>
                                         <td>{{ falta.fecha }}</td>
                                         <td>{{ falta.get_tipo_display }}</td>
                                         <td>

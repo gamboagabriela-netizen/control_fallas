@@ -1,6 +1,6 @@
 {% extends 'core/base.html' %}
 
-{% block title %}Estudiantes por Curso - Control de Faltas{% endblock %}
+{% block title %}Estudiantes por Curso - MiAsistencia{% endblock %}
 {% block page_title %}Estudiantes de {{ curso.nombre }}{% endblock %}
 
 {% block content %}
@@ -17,8 +17,8 @@
                             <thead>
                                 <tr>
                                     <th>Código</th>
-                                    <th>Nombre</th>
-                                    <th>Apellido</th>
+                                    <th>Apellidos</th>
+                                    <th>Nombres</th>
                                     <th>Acciones</th>
                                 </tr>
                             </thead>
@@ -26,10 +26,10 @@
                                 {% for estudiante in estudiantes %}
                                     <tr>
                                         <td>{{ estudiante.codigo }}</td>
-                                        <td>{{ estudiante.nombre }}</td>
                                         <td>{{ estudiante.apellido }}</td>
+                                        <td>{{ estudiante.nombre }}</td>
                                         <td>
-                                            <a href="{% url 'historial_estudiante' estudiante.id %}" class="btn btn-sm btn-info"><i class="bi bi-clock-history"></i> Historial</a>
+                                            <a href="{% url 'historial_estudiante' estudiante.id %}?origen=curso&curso={{ curso.id }}" class="btn btn-sm btn-info"><i class="bi bi-clock-history"></i> Historial</a>
                                             <a href="{% url 'editar_estudiante' estudiante.id %}" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i> Editar</a>
                                         </td>
                                     </tr>

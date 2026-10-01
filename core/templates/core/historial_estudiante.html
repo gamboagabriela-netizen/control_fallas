@@ -1,12 +1,12 @@
 {% extends 'core/base.html' %}
 {% block title %}Historial de Faltas{% endblock %}
-{% block page_title %}Historial de {{ estudiante.nombre }}{% endblock %}
+{% block page_title %}Historial de {{ estudiante.apellido }} {{ estudiante.nombre }}{% endblock %}
 {% block content %}
 <div class="row mb-3">
     <div class="col-md-12">
         <div class="card">
             <div class="card-header bg-primary text-white">
-                <h5 style="margin: 0;"><i class="bi bi-person-circle"></i> {{ estudiante.nombre }} {{ estudiante.apellido }}</h5>
+                <h5 style="margin: 0;"><i class="bi bi-person-circle"></i> {{ estudiante.apellido }} {{ estudiante.nombre }}</h5>
             </div>
             <div class="card-body">
                 <p><strong>Código:</strong> {{ estudiante.codigo }}</p>
@@ -31,8 +31,10 @@
                                     <th>Fecha</th>
                                     <th>Tipo</th>
                                     <th>Estado</th>
+                                    {% if es_estudiante %}
                                     <th>Justificada</th>
                                     <th>Acciones</th>
+                                    {% endif %}
                                 </tr>
                             </thead>
                             <tbody>
@@ -51,6 +53,7 @@
                                                 <span class="badge bg-secondary">{{ falta.estado }}</span>
                                             {% endif %}
                                         </td>
+                                        {% if es_estudiante %}
                                         <td>
                                             {% if falta.justificada %}
                                                 <span class="badge bg-success">Si</span>
@@ -63,6 +66,7 @@
                                                 <a href="{% url 'justificar_falta' falta.id %}" class="btn btn-sm btn-info"><i class="bi bi-file-earmark-text"></i> Justificar</a>
                                             {% endif %}
                                         </td>
+                                        {% endif %}
                                     </tr>
                                 {% endfor %}
                             </tbody>
@@ -76,5 +80,11 @@
     </div>
 </div>
 
-<a href="{% url 'estudiantes' %}" class="btn btn-secondary mt-3"><i class="bi bi-arrow-left"></i> Volver</a>
+{% if origen == 'dashboard' %}
+    <a href="{% url 'dashboard' %}" class="btn btn-secondary mt-3"><i class="bi bi-arrow-left"></i> Volver</a>
+{% elif origen == 'curso' and curso_id %}
+    <a href="{% url 'estudiantes_por_curso' curso_id %}" class="btn btn-secondary mt-3"><i class="bi bi-arrow-left"></i> Volver al curso</a>
+{% else %}
+    <a href="{% url 'estudiantes' %}" class="btn btn-secondary mt-3"><i class="bi bi-arrow-left"></i> Volver</a>
+{% endif %}
 {% endblock %}

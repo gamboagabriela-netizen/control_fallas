@@ -1,12 +1,14 @@
 {% extends 'core/base.html' %}
 
-{% block title %}Estudiantes - Control de Faltas{% endblock %}
+{% block title %}Estudiantes - MiAsistencia{% endblock %}
 {% block page_title %}Gestionar Estudiantes{% endblock %}
 
 {% block content %}
 <div class="row mb-3">
     <div class="col-md-12">
-        <a href="{% url 'agregar_estudiante' %}" class="btn btn-success"><i class="bi bi-plus-circle"></i> Agregar Estudiante</a>
+        <a href="{% url 'agregar_estudiante' %}" class="btn btn-success"><i class="bi bi-plus-circle"></i> Agregar Estudiante (Nuevo)</a>
+        <a href="{% url 'importar_estudiantes' %}" class="btn btn-primary"><i class="bi bi-cloud-upload"></i> Importar Estudiantes</a>
+        <a href="{% url 'descargar_plantilla' %}" class="btn btn-info"><i class="bi bi-download"></i> Descargar Plantilla</a>
     </div>
 </div>
 
@@ -23,8 +25,8 @@
                             <thead>
                                 <tr>
                                     <th>Código</th>
-                                    <th>Nombre</th>
-                                    <th>Apellido</th>
+                                    <th>Apellidos</th>
+                                    <th>Nombres</th>
                                     <th>Curso</th>
                                     <th>Acciones</th>
                                 </tr>
@@ -33,11 +35,12 @@
                                 {% for est in estudiantes %}
                                     <tr>
                                         <td>{{ est.codigo }}</td>
-                                        <td>{{ est.nombre }}</td>
                                         <td>{{ est.apellido }}</td>
+                                        <td>{{ est.nombre }}</td>
                                         <td>{{ est.curso }}</td>
                                         <td>
                                             <a href="{% url 'historial_estudiante' est.id %}" class="btn btn-sm btn-info"><i class="bi bi-clock-history"></i></a>
+                                            <a href="{% url 'cambiar_contrasena_estudiante' est.id %}" class="btn btn-sm btn-success"><i class="bi bi-key"></i></a>
                                             <a href="{% url 'editar_estudiante' est.id %}" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
                                             <a href="{% url 'eliminar_estudiante' est.id %}" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar?')"><i class="bi bi-trash"></i></a>
                                         </td>
