@@ -3,6 +3,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User, Group
+from django.contrib.auth.hashers import make_password
 from django.contrib import messages
 from django.urls import reverse
 from django.db.models import Count
@@ -14,14 +15,23 @@ import io
 from .models import Estudiante, Docente, Falta, Curso, SolicitudContrasena
 
 
-def _crear_usuario_estudiante(codigo, contraseña):
-    """Crea usuario para estudiante si no existe. Usuario = Código."""
+def _crear_usuario_estudiante(codigo, contraseña, password_hash=None):
+    """Crea usuario para estudiante si no existe. Usuario = Código.
+
+    Si se pasa password_hash (ya calculado) se reutiliza en vez de calcular uno
+    nuevo: el hash de contraseña es lento a propósito y, al importar muchos
+    estudiantes, hacerlo uno por uno hacía que el servidor se agotara (error 502).
+    """
     try:
         if not User.objects.filter(username=codigo).exists():
-            usuario = User.objects.create_user(
-                username=codigo,
-                password=contraseña
-            )
+            if password_hash:
+                usuario = User(username=codigo, password=password_hash)
+                usuario.save()
+            else:
+                usuario = User.objects.create_user(
+                    username=codigo,
+                    password=contraseña
+                )
             grupo_estudiantes, _ = Group.objects.get_or_create(name="Estudiantes")
             usuario.groups.add(grupo_estudiantes)
     except Exception as e:
@@ -193,6 +203,10 @@ def importar_estudiantes(request):
             errores = 0
             errores_detalle = []
 
+            # Se calcula UNA sola vez el hash de la contraseña inicial (es un
+            # cálculo lento) y se reutiliza para todos los estudiantes nuevos.
+            hash_inicial = make_password("1234")
+
             for row in reader:
                 try:
                     codigo = row.get('codigo', '').strip()
@@ -207,6 +221,11 @@ def importar_estudiantes(request):
                         continue
 
                     if Estudiante.objects.filter(codigo=codigo).exists():
+                        # Si quedó sin usuario (importación interrumpida), se le crea
+                        if not User.objects.filter(username=codigo).exists():
+                            _crear_usuario_estudiante(codigo, "1234", hash_inicial)
+                            exitosos += 1
+                            continue
                         errores += 1
                         errores_detalle.append(f"Código {codigo} duplicado")
                         continue
@@ -233,7 +252,7 @@ def importar_estudiantes(request):
                         curso=nombre_curso
                     )
 
-                    _crear_usuario_estudiante(codigo, "1234")
+                    _crear_usuario_estudiante(codigo, "1234", hash_inicial)
                     exitosos += 1
 
                 except Exception as e:
